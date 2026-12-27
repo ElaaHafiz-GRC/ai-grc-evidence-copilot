@@ -16,6 +16,14 @@ Northstar Paper is fictional. This exercise uses synthetic data to demonstrate a
 
 Review the privileged access example and open the cited paragraph. Compare it with the unsupported deletion question. Locally, choose Add record and import a fictional UTF-8 .txt or .md file of up to 6,000 characters. Map it to a control and save. Inspect the new pending text, then approve it in a separate save. Rerun the query and verify the sentence before relying on it.
 
+## Snapshot findings
+
+Six of ten excerpts are approved. Two await review and two were rejected. Searching for deletion yields no supported passage despite a matching pending draft.
+
+**Recommended next step** — Request the approved retention schedule from its owner. Never convert an unapproved proposal into an operational answer just because the wording matches.
+
+These results describe the bundled synthetic exercise. Time-based values can change on local refresh or rebuild.
+
 ## Guided review
 
 1. Use the summary and chart to identify the largest concentration. Select a nonempty bar to inspect its records.
@@ -30,6 +38,8 @@ The local model learns per-control token frequencies from approved sources. It u
 The analysis and demo fixtures are in [domain.py](domain.py). Reference material is provided for context. Local scoring choices and illustrative mappings have no official standing.
 
 [NIST AI Risk Management Framework](https://www.nist.gov/itl/ai-risk-management-framework) · [AICPA Trust Services Criteria](https://www.aicpa-cima.com/resources/download/2017-trust-services-criteria-with-revised-points-of-focus-2022)
+
+The [Microsoft SOC 2 implementation catalog](https://learn.microsoft.com/en-us/azure/governance/policy/samples/soc-2) provides additional identifier context. The scenarios are original illustrations.
 
 ## Architecture
 
