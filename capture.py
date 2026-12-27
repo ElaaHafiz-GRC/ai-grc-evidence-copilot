@@ -21,11 +21,14 @@ def main():
                     time.sleep(0.1)
                 browser = pw.chromium.launch()
                 p = browser.new_page(viewport={"width": 1440, "height": 960})
-                p.set_default_timeout(4000)
+                p.set_default_timeout(9000)
                 errors = []
                 p.on("pageerror", lambda e: errors.append(str(e)))
                 p.goto(f"http://127.0.0.1:{port}")
                 p.locator(".row").first.wait_for()
+                p.locator(".segments button:enabled").first.click()
+                assert p.locator(".row").count() > 0
+                p.get_by_text("Clear filters").click()
                 p.screenshot(path="dashboard.png", full_page=True)
                 p.set_viewport_size({"width": 390, "height": 844})
                 p.screenshot(path="mobile.png", full_page=True)
@@ -61,6 +64,28 @@ def main():
                     p.get_by_text("Save record").click()
                     p.locator("dialog").wait_for(state="hidden")
                     p.locator(".row").filter(has_text="Demo analyst").first.wait_for()
+                p.get_by_text("Add record", exact=False).click()
+                p.locator("input[type=file]").set_input_files(
+                    {
+                        "name": "policy.md",
+                        "mimeType": "text/markdown",
+                        "buffer": b"Unique disclosure approvals require review.",
+                    }
+                )
+                p.locator("[name=Owner]").fill("Lab analyst")
+                p.locator("[name=Control]").fill("CC6.1")
+                p.get_by_text("Save record").click()
+                p.locator("dialog").wait_for(state="hidden")
+                p.get_by_role("searchbox").fill("policy.md")
+                p.locator(".row").filter(has_text="Pending").first.click()
+                p.locator("[name=Review]").select_option("Approved")
+                p.get_by_text("Save record").click()
+                p.locator("dialog").wait_for(state="hidden")
+                p.locator(".ask input").fill("unique disclosure")
+                p.get_by_text("Analyze").click()
+                p.get_by_text("Source #11", exact=True).wait_for()
+                p.get_by_role("searchbox").fill("")
+
                 p.reload()
                 p.locator(".row").filter(has_text="Demo analyst").first.wait_for()
                 with p.expect_download() as download:
