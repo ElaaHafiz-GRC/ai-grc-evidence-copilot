@@ -102,7 +102,7 @@ def tokens(s):
     ]
 
 
-def ask(rows, q):
+def retrieve(rows, q):
     def result(text, ids=None):
         return dict(text=text, ids=ids or [])
 
@@ -160,4 +160,116 @@ def ask(rows, q):
         "Relevant passages · "
         + "  ".join(f"“{s}” [#{i} §{j}, {c}]" for _, i, j, c, s in hits),
         list(dict.fromkeys(m[1] for m in hits)),
+    )
+
+
+def dashboard(title, caption, scope, group, flag, chart, series, guidance):
+    buckets = {}
+    for x in scope:
+        k = group(x)
+        item = buckets.setdefault(k, dict(name=k, ids=[], total=0))
+        item["total"] += 1
+        if flag(x):
+            item["ids"].append(x["id"])
+    return dict(
+        title=title,
+        caption=caption,
+        buckets=sorted(buckets.values(), key=lambda b: -len(b["ids"])),
+        chart=chart,
+        series=series,
+        guidance=guidance,
+    )
+
+
+questions = [
+    "privileged access",
+    "backup recovery",
+    "deletion",
+    "literal:approval",
+    "restore logs",
+    "fraud insurance",
+]
+seed.extend(
+    [
+        (
+            "Evidence",
+            "Release checklist",
+            "Engineering",
+            "CC8.1",
+            "Production changes require peer signoff and rollback plans.",
+            "Approved",
+        ),
+        (
+            "Evidence",
+            "Alert coverage",
+            "Operations",
+            "CC7.2",
+            "Operations staff review alert exceptions every morning.",
+            "Approved",
+        ),
+        (
+            "Evidence",
+            "Draft vendor addendum",
+            "Sourcing",
+            "CC9.2",
+            "Subcontractors must notify the contract owner.",
+            "Pending",
+        ),
+        (
+            "Evidence",
+            "Retired password memo",
+            "IAM",
+            "CC6.1",
+            "Staff rotate passwords on a fixed calendar.",
+            "Rejected",
+        ),
+    ]
+)
+
+
+def ask(rows, q):
+    answer = retrieve(rows, q)
+    if q.strip():
+        if answer["ids"]:
+            reason = (
+                "The literal phrase occurs in approved fields."
+                if q.casefold().startswith("literal:")
+                else "All retained query terms occur together in each cited sentence."
+            )
+            answer["text"] += (
+                " Recommendation: inspect the cited scope and effective date before relying on the passage. "
+                + reason
+            )
+        else:
+            vocabulary = set(
+                tokens(
+                    " ".join(
+                        x["data"]["Excerpt"]
+                        for x in rows
+                        if x["data"]["Review"] == "Approved"
+                    )
+                )
+            )
+            absent = sorted(set(tokens(q)) - vocabulary)
+            answer["text"] += (
+                " Request an approved source covering "
+                + (", ".join(absent) if absent else "the complete claim")
+                + "."
+            )
+    return answer
+
+
+def insight(rows):
+    return dashboard(
+        "Evidence review queue",
+        "Excluded sources / mapped sources",
+        rows,
+        lambda x: x["data"]["Control"],
+        lambda x: x["label"] != "Approved",
+        "Source decisions",
+        [
+            (k, sum(x["label"] == k for x in rows))
+            for k in ["Approved", "Pending", "Rejected"]
+        ],
+        "Check authority and freshness before approval. A missing passage requires a request for evidence, not a guess.",
     )

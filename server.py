@@ -13,7 +13,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )
-DB = os.environ.get("LAB_DB", "lab.sqlite")
+DB = os.environ.get("LAB_DB", "portfolio-v2.sqlite")
 
 
 def connect():
@@ -79,8 +79,17 @@ def read(c):
     ]
 
 
-def write(c, x):
+def write(c, x, fixture=False):
     check(x.kind, x.data)
+    prior = c.execute("select data from records where id=?", (x.id,)).fetchone()
+    if not fixture and (
+        not prior
+        or any(
+            json.loads(prior[0])[key] != x.data[key]
+            for key in ("Name", "Control", "Excerpt")
+        )
+    ):
+        x.data["Review"] = "Pending"
     raw = json.dumps(x.data)
     if x.id:
         if not c.execute(
@@ -114,6 +123,7 @@ def initialize():
                         kind=kind,
                         data=dict(zip(d.forms[kind], vals, strict=True)),
                     ),
+                    fixture=True,
                 )
             d.analyze(read(c))
 
@@ -138,10 +148,11 @@ def report(q: str = ""):
     with closing(connect()) as c, c:
         c.execute("begin")
         rows = read(c)
+        by_id = {row["id"]: row for row in rows}
         for i, raw, t in c.execute(
             "select id,data,stamp from revisions order by rowid desc"
         ):
-            rows[i - 1].setdefault("history", []).append([t, json.loads(raw)])
+            by_id[i].setdefault("history", []).append([t, json.loads(raw)])
         summary = d.analyze(rows)
         return dict(
             title=d.title,
@@ -149,6 +160,7 @@ def report(q: str = ""):
             forms=d.forms,
             rows=rows,
             summary=summary,
+            insight=d.insight(rows),
             synthetic=True,
             answer=d.ask(rows, q[:300]) if hasattr(d, "ask") else None,
         )
