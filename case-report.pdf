@@ -1,0 +1,65 @@
+%PDF-1.4
+1 0 obj
+<< /Type /Catalog /Pages 2 0 R >>
+endobj
+2 0 obj
+<< /Type /Pages /Kids [5 0 R] /Count 1 >>
+endobj
+3 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica >>
+endobj
+4 0 obj
+<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold >>
+endobj
+5 0 obj
+<< /Type /Page /Parent 2 0 R /MediaBox [0 0 612 792] /Resources << /Font << /R 3 0 R /B 4 0 R >> >> /Contents 6 0 R >>
+endobj
+6 0 obj
+<< /Length 2283 >>
+stream
+0.05 0.13 0.22 rg 0 704 612 88 re f
+0.5 0.95 0.85 rg BT /B 10 Tf 35 763 Td (NORTHSTAR PAPER    /    SYNTHETIC DATA) Tj ET
+1 1 1 rg BT /B 19 Tf 35 726 Td (Evidence review memorandum) Tj ET
+0.09 0.16 0.24 rg BT /R 9 Tf 35 24 Td (Analyst simulation     /     2026-12-27 UTC     /     Page 1) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 677 Td (DATASET) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 661 Td (Northstar Paper / Synthetic) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 639 Td (REPORT) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 623 Td (Evidence review memorandum) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 601 Td (QUESTION) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 585 Td (payroll log retention) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 563 Td (OUTCOME) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 547 Td (Conflict) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 525 Td (AS OF) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 509 Td (2026-12-31) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 487 Td (RECOMMENDATION) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 471 Td (Conflicting approved sources. Abstain from choosing a term and escalate to the) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 457 Td (owners.) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 435 Td (METHOD) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 419 Td (Local lexical passage ranking. No generation.) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 397 Td (SOURCES) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 381 Td (#100101  1 Payroll retention policy / CC7.2 / Payroll log retention requires 90) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 367 Td (days for sign-in logs. | #100102  1 Payroll operations addendum / CC7.2 / Payroll) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 353 Td (log retention requires 180 days for sign-in logs.) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 331 Td (CONFLICT) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 315 Td (Payroll sign-in log retention  -  #100101  1 90 days vs #100102  1 180 days) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 293 Td (DISPOSITION) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 277 Td (Escalate conflict) Tj ET
+0.02 0.37 0.34 rg BT /B 9 Tf 35 255 Td (SESSION TRAIL) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 239 Td (3 / Escalate conflict / payroll log retention | 2 / Check freshness 2026-12-31 |) Tj ET
+0.09 0.16 0.24 rg BT /R 10 Tf 35 225 Td (1 / Check freshness 2031-12-31) Tj ET
+endstream
+endobj
+xref
+0 7
+0000000000 65535 f 
+0000000009 00000 n 
+0000000058 00000 n 
+0000000115 00000 n 
+0000000185 00000 n 
+0000000260 00000 n 
+0000000394 00000 n 
+trailer
+<< /Root 1 0 R /Size 7 >>
+startxref
+2728
+%%EOF

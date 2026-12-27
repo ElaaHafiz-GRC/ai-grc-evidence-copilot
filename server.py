@@ -13,7 +13,7 @@ app = FastAPI(docs_url=None, redoc_url=None, openapi_url=None)
 app.add_middleware(
     TrustedHostMiddleware, allowed_hosts=["localhost", "127.0.0.1", "testserver"]
 )
-DB = os.environ.get("LAB_DB", "portfolio-v2.sqlite")
+DB = os.environ.get("LAB_DB", "portfolio-v3.sqlite")
 
 
 def connect():
@@ -30,7 +30,8 @@ async def guard(r: Request, next_handler):
         return Response(status_code=403)
     if r.method == "POST" and (
         r.headers.get("transfer-encoding")
-        or int(r.headers.get("content-length", "0")) > 50000
+        or int(r.headers.get("content-length", "0"))
+        > (500000 if r.url.path == "/extract" else 50000)
     ):
         return Response(status_code=413)
     res = await next_handler(r)
@@ -164,6 +165,28 @@ def report(q: str = ""):
             synthetic=True,
             answer=d.ask(rows, q[:300]) if hasattr(d, "ask") else None,
         )
+
+
+@app.post("/extract")
+async def extract(request: Request):
+    from io import BytesIO
+    from pypdf import PdfReader
+
+    raw = await request.body()
+    if not raw.startswith(b"%PDF-") or len(raw) > 500000:
+        raise HTTPException(422, "Choose a small text PDF")
+    try:
+        reader = PdfReader(BytesIO(raw), strict=True)
+        if reader.is_encrypted or not 1 <= len(reader.pages) <= 10:
+            raise ValueError()
+        text = "\n".join(page.extract_text() or "" for page in reader.pages).strip()
+        if not text or len(text) > 6000 or "\x00" in text:
+            raise ValueError()
+        return {"text": text}
+    except Exception:
+        raise HTTPException(
+            422, "Use a readable PDF up to 10 pages and 6000 characters"
+        ) from None
 
 
 app.mount("/", StaticFiles(directory=Path(__file__).parent / "dist", html=True))

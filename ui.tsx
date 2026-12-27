@@ -1,3 +1,4 @@
+import Workspace from "./workspace";
 import { brief } from "./brief";
 const snapshot = document.getElementById("snapshot");
 const demo = Boolean(snapshot);
@@ -35,6 +36,7 @@ type Report = {
   answer: null | { text: string; ids: number[] };
 };
 function App() {
+  const [registers, toggle] = useState(false);
   const [segment, choose] = useState(""),
     [page, turn] = useState(0),
     [decisions, review] = useState<Record<number, string>>({});
@@ -138,476 +140,533 @@ function App() {
   }
   return (
     <>
-      <header>
-        <b>
-          <i>◈</i> Northstar <span>/ Assurance</span>
-        </b>
-        <small>
-          ● &nbsp; SYNTHETIC DATA · {demo ? "BROWSER LAB" : "LOCAL DATABASE"}
-        </small>
-      </header>
-      <main>
-        <section>
-          <div>
-            <strong>ELAAHAFIZ-GRC &nbsp; / &nbsp; WORKSPACE</strong>
-            <h1>{r.title}</h1>
-          </div>
-          <div className="tools">
+      <div hidden={registers}>
+        <Workspace
+          rows={r.rows}
+          demo={demo}
+          registers={() => {
+            toggle(true);
+            scrollTo(0, 0);
+          }}
+        />
+      </div>
+      {registers && (
+        <>
+          <header>
             <button
               onClick={() => {
-                review({});
-                reset(kinds[0]);
-                A("");
-                void load("");
+                toggle(false);
+                scrollTo(0, 0);
               }}
             >
-              {demo ? "Reset demo" : "Reset filters & flags"}
+              Analyst workspace
             </button>
-            <button
-              className="primary"
-              onClick={() =>
-                brief(
-                  r.title,
-                  k + " / " + insight.title,
-                  r.summary,
-                  rows,
-                  insight.guidance,
-                  insight.buckets,
-                  decisions,
-                )
-              }
-            >
-              Export PDF
-            </button>
-            <button onClick={() => print()}>Print brief</button>{" "}
-            <button onClick={download}>Export JSON ↓</button>
-          </div>
-        </section>
-        {fatal}
-        <div className="stats">
-          {Object.entries(r.summary).map(([a, b]) => (
-            <article key={a}>
-              {a}
-              <b>{b}</b>
-            </article>
-          ))}
-        </div>
-        <div className="analytics">
-          <article>
+            <b>
+              <i>◈</i> Northstar <span>/ Assurance</span>
+            </b>
+            <small>
+              ● &nbsp; SYNTHETIC DATA ·{" "}
+              {demo ? "BROWSER LAB" : "LOCAL DATABASE"}
+            </small>
+          </header>
+          <main>
             <section>
-              <h2>{insight.title}</h2>
-              <strong>DRILL DOWN</strong>
-            </section>
-            <p>{insight.caption}</p>
-            <div className="segments">
-              {insight.buckets.map((b) => (
+              <div>
+                <strong>ELAAHAFIZ-GRC &nbsp; / &nbsp; WORKSPACE</strong>
+                <h1>{r.title}</h1>
+              </div>
+              <div className="tools">
                 <button
-                  key={b.name}
-                  disabled={!b.ids.length}
-                  aria-pressed={segment === b.name}
                   onClick={() => {
+                    review({});
                     reset(kinds[0]);
-                    choose(segment === b.name ? "" : b.name);
+                    A("");
+                    void load("");
                   }}
                 >
-                  <span>{b.name}</span>
-                  <span className="track">
-                    <span
-                      style={{ width: (b.ids.length / b.total) * 100 + "%" }}
-                    />
-                  </span>
-                  <b>
-                    {b.ids.length}/{b.total}
-                  </b>
+                  {demo ? "Reset demo" : "Reset filters & flags"}
                 </button>
-              ))}
-            </div>
-          </article>
-          <article>
-            <h2>{insight.chart}</h2>
-            <div className="columns">
-              {insight.series.map(([t, v]) => (
-                <div key={t}>
-                  <b>{v}</b>
-                  <div
-                    style={{
-                      height:
-                        Math.round(
-                          (+v /
-                            Math.max(1, ...insight.series.map((s) => +s[1]))) *
-                            80,
-                        ) + "px",
-                    }}
-                  />
-                  <span>{t}</span>
-                </div>
-              ))}
-            </div>
-            <p>{insight.guidance}</p>
-          </article>
-        </div>
-        <nav aria-label="Registers">
-          {kinds.map((t) => (
-            <button key={t} aria-pressed={t === k} onClick={() => reset(t)}>
-              {t} <span>{r.rows.filter((x) => x.kind === t).length}</span>
-            </button>
-          ))}
-        </nav>
-        {r.answer && (
-          <article className="ask">
-            {demo ? (
-              <label>
-                Recorded example queries
-                <select
-                  value={ask}
-                  onChange={(e) => {
-                    A(e.target.value);
-                    void load(e.target.value);
-                  }}
-                >
-                  <option value="">Choose a query</option>
-                  {Object.keys(r.examples || {}).map((q) => (
-                    <option key={q}>{q}</option>
-                  ))}
-                </select>
-              </label>
-            ) : (
-              <form
-                onSubmit={(e) => {
-                  e.preventDefault();
-                  void load(ask);
-                }}
-              >
-                <input
-                  aria-label="Evidence question"
-                  placeholder="Ask a control question…"
-                  value={ask}
-                  maxLength={300}
-                  onChange={(e) => A(e.target.value)}
-                />
-                <button className="primary">Analyze</button>
-              </form>
-            )}
-            <p>{r.answer.text}</p>
-            {r.answer.ids.map((id) => (
-              <button
-                key={id}
-                onClick={() => open(r.rows.find((x) => x.id === id)!)}
-              >
-                Source #{id}
-              </button>
-            ))}
-          </article>
-        )}
-        <div className="grid">
-          <aside>
-            <article>
-              <h3>{k} by outcome</h3>
-              {labels.map((l, i) => {
-                const n = all.filter((x) => x.label === l).length;
-                return (
-                  <button
-                    className="bar"
-                    key={l}
-                    aria-pressed={filter === l}
-                    onClick={() => {
-                      F(l === filter ? "" : l);
-                      C("");
-                    }}
-                  >
-                    {l}
-                    <b>{n}</b>
-                    <div>
-                      <div
-                        style={{
-                          width: (n / all.length) * 100 + "%",
-                          background: [
-                            "var(--brand)",
-                            "#db9454",
-                            "#7185bd",
-                            "#59a69a",
-                          ][i % 4],
-                        }}
-                      />
-                    </div>
-                  </button>
-                );
-              })}
-            </article>
-            <article>
-              <h3>Highest priority</h3>
-              {all.slice(0, 3).map((x) => (
-                <button className="rank" key={x.id} onClick={() => open(x)}>
-                  <b>{x.score}</b>
-                  {x.data.Name}
-                </button>
-              ))}
-            </article>
-          </aside>
-          <article className="list">
-            <section>
-              <input
-                aria-label="Search records"
-                type="search"
-                placeholder="Search records…"
-                value={query}
-                onChange={(e) => Q(e.target.value)}
-              />
-              {demo ? (
-                <span className="navtip">
-                  Select a record to review · tab only
-                </span>
-              ) : (
                 <button
                   className="primary"
                   onClick={() =>
-                    open({
-                      kind: k,
-                      id: 0,
-                      version: 0,
-                      data: {},
-                      history: [],
-                      label: "",
-                      score: 0,
-                      note: "",
-                    } as Row)
+                    brief(
+                      r.title,
+                      k + " / " + insight.title,
+                      r.summary,
+                      rows,
+                      insight.guidance,
+                      insight.buckets,
+                      decisions,
+                    )
                   }
                 >
-                  ＋ Add record
+                  Export PDF
                 </button>
-              )}
+                <button onClick={() => print()}>Print brief</button>{" "}
+                <button onClick={download}>Export JSON ↓</button>
+              </div>
             </section>
-            <section className="head">
-              <b>
-                {rows.length} results · {segment}{" "}
-                {filter || cell || "All outcomes"}
-              </b>
-              <button onClick={() => reset(k)}>Clear filters</button>
-            </section>
-            {rows.slice(page * 10, page * 10 + 10).map((x) => (
-              <button className="row" key={x.id} onClick={() => open(x)}>
-                <span className="num">#{String(x.id).padStart(2, "0")}</span>
-                <div>
-                  <b>{x.data.Name}</b>
-                  {decisions[x.id] && (
-                    <span className="flag"> · {decisions[x.id]}</span>
-                  )}
-                  <p>
-                    {x.data.Owner} · {x.note}
-                  </p>
-                </div>
-                <em>{x.label}</em>
-                <b>{x.score}</b>
-              </button>
-            ))}
-            <section className="pager">
-              <button disabled={!page} onClick={() => turn(page - 1)}>
-                Previous
-              </button>
-              <span aria-live="polite">
-                {page + 1} / {Math.max(1, Math.ceil(rows.length / 10))} ·{" "}
-                {Object.keys(decisions).length} reviewed
-              </span>
-              <button
-                disabled={(page + 1) * 10 >= rows.length}
-                onClick={() => turn(page + 1)}
-              >
-                Next
-              </button>
-            </section>
-            {!rows.length && <p>No matching records</p>}
-          </article>
-        </div>
-        <footer>
-          Northstar Paper · Fictional case study &nbsp; / &nbsp; Scores indicate
-          review priority
-        </footer>
-      </main>
-      {edit && (
-        <div className="shade" role="presentation">
-          <dialog
-            aria-label={edit.kind}
-            ref={(node) => {
-              if (node && !node.open) node.showModal();
-            }}
-            onCancel={() => E(undefined)}
-            onKeyDown={(e) => {
-              if (e.key === "Escape") E(undefined);
-            }}
-          >
-            <section>
-              <h2>
-                {edit.kind} / {edit.id ? "#" + edit.id : "New"}
-              </h2>
-              <button onClick={() => E(undefined)}>Close</button>
-            </section>
-            <p>{edit.note}</p>
-            {edit.timeline && (
-              <>
-                <h3>Case timeline · UTC</h3>
-                <ol>
-                  {edit.timeline.map((line, i) => (
-                    <li key={i}>{line}</li>
+            {fatal}
+            <div className="stats">
+              {Object.entries(r.summary).map(([a, b]) => (
+                <article key={a}>
+                  {a}
+                  <b>{b}</b>
+                </article>
+              ))}
+            </div>
+            <div className="analytics">
+              <article>
+                <section>
+                  <h2>{insight.title}</h2>
+                  <strong>DRILL DOWN</strong>
+                </section>
+                <p>{insight.caption}</p>
+                <div className="segments">
+                  {insight.buckets.map((b) => (
+                    <button
+                      key={b.name}
+                      disabled={!b.ids.length}
+                      aria-pressed={segment === b.name}
+                      onClick={() => {
+                        reset(kinds[0]);
+                        choose(segment === b.name ? "" : b.name);
+                      }}
+                    >
+                      <span>{b.name}</span>
+                      <span className="track">
+                        <span
+                          style={{
+                            width: (b.ids.length / b.total) * 100 + "%",
+                          }}
+                        />
+                      </span>
+                      <b>
+                        {b.ids.length}/{b.total}
+                      </b>
+                    </button>
                   ))}
-                </ol>
-              </>
-            )}
-            {edit.id > 0 && (
-              <label>
-                Analyst disposition · this tab only
-                <select
-                  value={decisions[edit.id] || ""}
-                  onChange={(e) => {
-                    const next = { ...decisions };
-                    if (e.target.value) next[edit.id] = e.target.value;
-                    else delete next[edit.id];
-                    review(next);
-                  }}
-                >
-                  <option value="">Unreviewed</option>
-                  <option>Escalate</option>
-                  <option>Follow up</option>
-                  <option>Reviewed</option>
-                </select>
-              </label>
-            )}
-            {demo ? (
-              <dl>
-                {Object.entries(edit.data).map(([key, value]) => (
-                  <div key={key} style={{ display: "contents" }}>
-                    <dt>{key}</dt>
-                    <dd>{value}</dd>
-                  </div>
+                </div>
+              </article>
+              <article>
+                <h2>{insight.chart}</h2>
+                <div className="columns">
+                  {insight.series.map(([t, v]) => (
+                    <div key={t}>
+                      <b>{v}</b>
+                      <div
+                        style={{
+                          height:
+                            Math.round(
+                              (+v /
+                                Math.max(
+                                  1,
+                                  ...insight.series.map((s) => +s[1]),
+                                )) *
+                                80,
+                            ) + "px",
+                        }}
+                      />
+                      <span>{t}</span>
+                    </div>
+                  ))}
+                </div>
+                <p>{insight.guidance}</p>
+              </article>
+            </div>
+            <nav aria-label="Registers">
+              {kinds.map((t) => (
+                <button key={t} aria-pressed={t === k} onClick={() => reset(t)}>
+                  {t} <span>{r.rows.filter((x) => x.kind === t).length}</span>
+                </button>
+              ))}
+            </nav>
+            {r.answer && (
+              <article className="ask">
+                {demo ? (
+                  <label>
+                    Legacy examples · use Analyst workspace for live search
+                    <select
+                      value={ask}
+                      onChange={(e) => {
+                        A(e.target.value);
+                        void load(e.target.value);
+                      }}
+                    >
+                      <option value="">Choose a query</option>
+                      {Object.keys(r.examples || {}).map((q) => (
+                        <option key={q}>{q}</option>
+                      ))}
+                    </select>
+                  </label>
+                ) : (
+                  <form
+                    onSubmit={(e) => {
+                      e.preventDefault();
+                      void load(ask);
+                    }}
+                  >
+                    <input
+                      aria-label="Evidence question"
+                      placeholder="Ask a control question…"
+                      value={ask}
+                      maxLength={300}
+                      onChange={(e) => A(e.target.value)}
+                    />
+                    <button className="primary">Analyze</button>
+                  </form>
+                )}
+                <p>{r.answer.text}</p>
+                {r.answer.ids.map((id) => (
+                  <button
+                    key={id}
+                    onClick={() => open(r.rows.find((x) => x.id === id)!)}
+                  >
+                    Source #{id}
+                  </button>
                 ))}
-              </dl>
-            ) : (
-              <form
-                onSubmit={async (e) => {
-                  e.preventDefault();
-                  const { id, version, kind } = edit;
-                  try {
-                    let resp = await fetch("/records", {
-                      method: "POST",
-                      headers: {
-                        "Content-Type": "application/json",
-                        "X-Lab": "1",
-                      },
-                      body: JSON.stringify({
-                        id,
-                        version,
-                        kind,
-                        data: Object.fromEntries(new FormData(e.currentTarget)),
-                      }),
-                    });
-                    if (!resp.ok) {
-                      const problem = await resp.json();
-                      return X(
-                        typeof problem.detail === "string"
-                          ? problem.detail
-                          : "Check input",
-                      );
-                    }
-                    E(undefined);
-                    await load();
-                  } catch {
-                    X("Save could not be confirmed. Reload to verify.");
-                  }
+              </article>
+            )}
+            <div className="grid">
+              <aside>
+                <article>
+                  <h3>{k} by outcome</h3>
+                  {labels.map((l, i) => {
+                    const n = all.filter((x) => x.label === l).length;
+                    return (
+                      <button
+                        className="bar"
+                        key={l}
+                        aria-pressed={filter === l}
+                        onClick={() => {
+                          F(l === filter ? "" : l);
+                          C("");
+                        }}
+                      >
+                        {l}
+                        <b>{n}</b>
+                        <div>
+                          <div
+                            style={{
+                              width: (n / all.length) * 100 + "%",
+                              background: [
+                                "var(--brand)",
+                                "#db9454",
+                                "#7185bd",
+                                "#59a69a",
+                              ][i % 4],
+                            }}
+                          />
+                        </div>
+                      </button>
+                    );
+                  })}
+                </article>
+                <article>
+                  <h3>Highest priority</h3>
+                  {all.slice(0, 3).map((x) => (
+                    <button className="rank" key={x.id} onClick={() => open(x)}>
+                      <b>{x.score}</b>
+                      {x.data.Name}
+                    </button>
+                  ))}
+                </article>
+              </aside>
+              <article className="list">
+                <section>
+                  <input
+                    aria-label="Search records"
+                    type="search"
+                    placeholder="Search records…"
+                    value={query}
+                    onChange={(e) => Q(e.target.value)}
+                  />
+                  {demo ? (
+                    <span className="navtip">
+                      Select a record to review · tab only
+                    </span>
+                  ) : (
+                    <button
+                      className="primary"
+                      onClick={() =>
+                        open({
+                          kind: k,
+                          id: 0,
+                          version: 0,
+                          data: {},
+                          history: [],
+                          label: "",
+                          score: 0,
+                          note: "",
+                        } as Row)
+                      }
+                    >
+                      ＋ Add record
+                    </button>
+                  )}
+                </section>
+                <section className="head">
+                  <b>
+                    {rows.length} results · {segment}{" "}
+                    {filter || cell || "All outcomes"}
+                  </b>
+                  <button onClick={() => reset(k)}>Clear filters</button>
+                </section>
+                {rows.slice(page * 10, page * 10 + 10).map((x) => (
+                  <button className="row" key={x.id} onClick={() => open(x)}>
+                    <span className="num">
+                      #{String(x.id).padStart(2, "0")}
+                    </span>
+                    <div>
+                      <b>{x.data.Name}</b>
+                      {decisions[x.id] && (
+                        <span className="flag"> · {decisions[x.id]}</span>
+                      )}
+                      <p>
+                        {x.data.Owner} · {x.note}
+                      </p>
+                    </div>
+                    <em>{x.label}</em>
+                    <b>{x.score}</b>
+                  </button>
+                ))}
+                <section className="pager">
+                  <button disabled={!page} onClick={() => turn(page - 1)}>
+                    Previous
+                  </button>
+                  <span aria-live="polite">
+                    {page + 1} / {Math.max(1, Math.ceil(rows.length / 10))} ·{" "}
+                    {Object.keys(decisions).length} reviewed
+                  </span>
+                  <button
+                    disabled={(page + 1) * 10 >= rows.length}
+                    onClick={() => turn(page + 1)}
+                  >
+                    Next
+                  </button>
+                </section>
+                {!rows.length && <p>No matching records</p>}
+              </article>
+            </div>
+            <footer>
+              Northstar Paper · Fictional case study &nbsp; / &nbsp; Scores
+              indicate review priority
+            </footer>
+          </main>
+          {edit && (
+            <div className="shade" role="presentation">
+              <dialog
+                aria-label={edit.kind}
+                ref={(node) => {
+                  if (node && !node.open) node.showModal();
+                }}
+                onCancel={() => E(undefined)}
+                onKeyDown={(e) => {
+                  if (e.key === "Escape") E(undefined);
                 }}
               >
-                {edit.kind === "Evidence" && (
+                <section>
+                  <h2>
+                    {edit.kind} / {edit.id ? "#" + edit.id : "New"}
+                  </h2>
+                  <button onClick={() => E(undefined)}>Close</button>
+                </section>
+                <p>{edit.note}</p>
+                {edit.timeline && (
+                  <>
+                    <h3>Case timeline · UTC</h3>
+                    <ol>
+                      {edit.timeline.map((line, i) => (
+                        <li key={i}>{line}</li>
+                      ))}
+                    </ol>
+                  </>
+                )}
+                {edit.id > 0 && (
                   <label>
-                    Import synthetic text or Markdown (UTF-8)
-                    <input
-                      type="file"
-                      accept=".txt,.md"
-                      onChange={async (e) => {
-                        const f = e.currentTarget.files?.[0];
-                        const form = e.currentTarget.form;
-                        if (!f || !form) return;
-                        try {
-                          if (!/\.(txt|md)$/i.test(f.name) || f.size > 24000)
-                            throw Error();
-                          const t = new TextDecoder("utf-8", {
-                            fatal: true,
-                          }).decode(await f.arrayBuffer());
-                          if (!t.trim() || t.includes("\0") || t.length > 6000)
-                            throw Error();
-                          (
-                            form.elements.namedItem(
-                              "Excerpt",
-                            ) as HTMLTextAreaElement
-                          ).value = t;
-                          (
-                            form.elements.namedItem("Name") as HTMLInputElement
-                          ).value = f.name;
-                          (
-                            form.elements.namedItem(
-                              "Review",
-                            ) as HTMLSelectElement
-                          ).value = "Pending";
-                          X(
-                            "New and modified text requires a separate approval after saving.",
-                          );
-                        } catch {
-                          X(
-                            "Choose a nonempty UTF-8 .txt or .md file up to 6,000 characters.",
-                          );
-                        }
+                    Analyst disposition · this tab only
+                    <select
+                      value={decisions[edit.id] || ""}
+                      onChange={(e) => {
+                        const next = { ...decisions };
+                        if (e.target.value) next[edit.id] = e.target.value;
+                        else delete next[edit.id];
+                        review(next);
                       }}
-                    />
+                    >
+                      <option value="">Unreviewed</option>
+                      <option>Escalate</option>
+                      <option>Follow up</option>
+                      <option>Reviewed</option>
+                    </select>
                   </label>
                 )}
-                {Object.entries(r.forms[edit.kind]).map(([name, opt]) => {
-                  let props = {
-                    name,
-                    required: true,
-                    defaultValue: edit.data[name],
-                  };
-                  return (
-                    <label key={name}>
-                      {name}
-                      {Array.isArray(opt) ? (
-                        typeof opt[0] === "number" ? (
-                          <input
-                            {...props}
-                            type="number"
-                            min={opt[0]}
-                            max={opt[1]}
-                          />
-                        ) : (
-                          <select {...props}>
-                            {opt.map((o) => (
-                              <option key={o}>{o}</option>
-                            ))}
-                          </select>
-                        )
-                      ) : opt === "memo" ? (
-                        <textarea {...props} rows={4} maxLength={6000} />
-                      ) : (
-                        <input {...props} type={opt} maxLength={140} />
-                      )}
-                    </label>
-                  );
-                })}
-                <div role="alert">{err}</div>
-                <button className="primary">Save record</button>
-              </form>
-            )}
-            {!demo && (
-              <details>
-                <summary>Revision history ({edit.history.length})</summary>
-                {edit.history.map(([date, data], i) => (
-                  <p key={i}>
-                    {date} UTC ·{" "}
-                    {Object.entries(data)
-                      .map(([k, v]) => k + " — " + v)
-                      .join(" · ")}
-                  </p>
-                ))}
-              </details>
-            )}
-          </dialog>
-        </div>
+                {demo ? (
+                  <dl>
+                    {Object.entries(edit.data).map(([key, value]) => (
+                      <div key={key} style={{ display: "contents" }}>
+                        <dt>{key}</dt>
+                        <dd>{value}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                ) : (
+                  <form
+                    onSubmit={async (e) => {
+                      e.preventDefault();
+                      const { id, version, kind } = edit;
+                      try {
+                        let resp = await fetch("/records", {
+                          method: "POST",
+                          headers: {
+                            "Content-Type": "application/json",
+                            "X-Lab": "1",
+                          },
+                          body: JSON.stringify({
+                            id,
+                            version,
+                            kind,
+                            data: Object.fromEntries(
+                              new FormData(e.currentTarget),
+                            ),
+                          }),
+                        });
+                        if (!resp.ok) {
+                          const problem = await resp.json();
+                          return X(
+                            typeof problem.detail === "string"
+                              ? problem.detail
+                              : "Check input",
+                          );
+                        }
+                        E(undefined);
+                        await load();
+                      } catch {
+                        X("Save could not be confirmed. Reload to verify.");
+                      }
+                    }}
+                  >
+                    {edit.kind === "Evidence" && (
+                      <label>
+                        Import synthetic UTF-8 text, Markdown or a small text
+                        PDF
+                        <input
+                          type="file"
+                          accept=".txt,.md,.pdf"
+                          onChange={async (e) => {
+                            const f = e.currentTarget.files?.[0];
+                            const form = e.currentTarget.form;
+                            if (!f || !form) return;
+                            try {
+                              let t = "";
+                              if (/\.pdf$/i.test(f.name)) {
+                                if (f.size > 500000) throw Error();
+                                const resp = await fetch("/extract", {
+                                  method: "POST",
+                                  headers: {
+                                    "X-Lab": "1",
+                                    "Content-Type": "application/pdf",
+                                  },
+                                  body: f,
+                                });
+                                if (!resp.ok) throw Error();
+                                t = (await resp.json()).text;
+                              } else {
+                                if (
+                                  !/\.(txt|md)$/i.test(f.name) ||
+                                  f.size > 24000
+                                )
+                                  throw Error();
+                                t = new TextDecoder("utf-8", {
+                                  fatal: true,
+                                }).decode(await f.arrayBuffer());
+                              }
+                              if (
+                                !t.trim() ||
+                                t.includes("\0") ||
+                                t.length > 6000
+                              )
+                                throw Error();
+                              (
+                                form.elements.namedItem(
+                                  "Excerpt",
+                                ) as HTMLTextAreaElement
+                              ).value = t;
+                              (
+                                form.elements.namedItem(
+                                  "Name",
+                                ) as HTMLInputElement
+                              ).value = f.name;
+                              (
+                                form.elements.namedItem(
+                                  "Review",
+                                ) as HTMLSelectElement
+                              ).value = "Pending";
+                              X(
+                                "New and modified text requires a separate approval after saving.",
+                              );
+                            } catch {
+                              X(
+                                "Use synthetic UTF-8 text or a readable PDF (500 KB, 10 pages, 6000 characters maximum).",
+                              );
+                            }
+                          }}
+                        />
+                      </label>
+                    )}
+                    {Object.entries(r.forms[edit.kind]).map(([name, opt]) => {
+                      let props = {
+                        name,
+                        required: true,
+                        defaultValue: edit.data[name],
+                      };
+                      return (
+                        <label key={name}>
+                          {name}
+                          {Array.isArray(opt) ? (
+                            typeof opt[0] === "number" ? (
+                              <input
+                                {...props}
+                                type="number"
+                                min={opt[0]}
+                                max={opt[1]}
+                              />
+                            ) : (
+                              <select {...props}>
+                                {opt.map((o) => (
+                                  <option key={o}>{o}</option>
+                                ))}
+                              </select>
+                            )
+                          ) : opt === "memo" ? (
+                            <textarea {...props} rows={4} maxLength={6000} />
+                          ) : (
+                            <input {...props} type={opt} maxLength={140} />
+                          )}
+                        </label>
+                      );
+                    })}
+                    <div role="alert">{err}</div>
+                    <button className="primary">Save record</button>
+                  </form>
+                )}
+                {!demo && (
+                  <details>
+                    <summary>Revision history ({edit.history.length})</summary>
+                    {edit.history.map(([date, data], i) => (
+                      <p key={i}>
+                        {date} UTC ·{" "}
+                        {Object.entries(data)
+                          .map(([k, v]) => k + " — " + v)
+                          .join(" · ")}
+                      </p>
+                    ))}
+                  </details>
+                )}
+              </dialog>
+            </div>
+          )}
+        </>
       )}
     </>
   );
