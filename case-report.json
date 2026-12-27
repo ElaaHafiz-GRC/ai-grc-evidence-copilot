@@ -1,0 +1,13 @@
+{
+  "Dataset": "Northstar Paper / Synthetic",
+  "Report": "Evidence review memorandum",
+  "Question": "payroll log retention",
+  "Outcome": "Conflict",
+  "As of": "2026-12-31",
+  "Recommendation": "Conflicting approved sources. Abstain from choosing a term and escalate to the owners.",
+  "Method": "Local lexical passage ranking. No generation.",
+  "Sources": "#100101 §1 Payroll retention policy / CC7.2 / Payroll log retention requires 90 days for sign-in logs. | #100102 §1 Payroll operations addendum / CC7.2 / Payroll log retention requires 180 days for sign-in logs.",
+  "Conflict": "Payroll sign-in log retention · #100101 §1 90 days vs #100102 §1 180 days",
+  "Disposition": "Escalate conflict",
+  "Session trail": "3 / Escalate conflict / payroll log retention | 2 / Check freshness 2026-12-31 | 1 / Check freshness 2031-12-31"
+}
